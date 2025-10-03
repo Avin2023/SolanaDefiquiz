@@ -1,0 +1,186 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+
+const questions = [
+  {
+    q: "What does ‘DeFi’ refer to in the context of Solana?",
+    options: [
+      "A. A centralized finance protocol operated by banks",
+      "B. Financial services built on Solana using smart contracts",
+      "C. A method of paying transaction fees",
+      "D. A token issuance standard",
+    ],
+    answer: 1,
+  },
+  {
+    q: "Which of the following is NOT a characteristic of DeFi compared to traditional finance?",
+    options: [
+      "A. You control your assets directly",
+      "B. Markets set rates rather than institutions",
+      "C. Access is limited by geography",
+      "D. Available 24/7 globally",
+    ],
+    answer: 2,
+  },
+  {
+    q: "How do Decentralized Exchanges (DEXs) on Solana typically work?",
+    options: [
+      "A. Traders deposit funds into the exchange’s vault, and order books are matched manually",
+      "B. DEXs use order books only and charge fixed fees per trade",
+      "C. Smart contracts maintain liquidity pools of token pairs and traders swap against these pools",
+      "D. All trades are mediated through a central authority",
+    ],
+    answer: 2,
+  },
+  {
+    q: "In the lending / borrowing model discussed, what is required from borrowers?",
+    options: [
+      "A. No collateral",
+      "B. Under-collateralized loans",
+      "C. Collateral that exceeds the value of the loan (overcollateralization)",
+      "D. Government backing",
+    ],
+    answer: 2,
+  },
+  {
+    q: "Which of the following strategies is NOT explicitly listed under ‘Yield Farming’?",
+    options: [
+      "A. Provide liquidity to DEX pools",
+      "B. Stake LP tokens for additional rewards",
+      "C. Short-sell tokens to other users",
+      "D. Auto-compound earnings",
+    ],
+    answer: 2,
+  },
+  {
+    q: "What does ‘impermanent loss’ refer to in the context of providing liquidity?",
+    options: [
+      "A. A permanent loss in value of the pool’s token",
+      "B. Losses when the protocol shuts down",
+      "C. The reduction in value relative to simply holding the tokens due to price changes",
+      "D. A fixed fee levied by the protocol",
+    ],
+    answer: 2,
+  },
+  {
+    q: "What is ‘slippage’?",
+    options: [
+      "A. A penalty for withdrawing liquidity early",
+      "B. The difference between the expected and actual execution price when trading",
+      "C. The interest rate on a loan",
+      "D. A measure of how much collateral you need",
+    ],
+    answer: 1,
+  },
+  {
+    q: "Which safety check is NOT mentioned under ‘Research Protocol Safety’?",
+    options: [
+      "A. How long the protocol has been live",
+      "B. Whether it has been audited",
+      "C. Whether the team is anonymous",
+      "D. Whether the protocol charges zero fees",
+    ],
+    answer: 3,
+  },
+  {
+    q: "Which of the following is NOT a listed ‘Red Flag to Avoid’?",
+    options: [
+      "A. Promises of guaranteed returns",
+      "B. Anonymous teams with no history",
+      "C. Unrealistically high yields",
+      "D. Open source smart contracts",
+    ],
+    answer: 3,
+  },
+  {
+    q: "Which of the following questions is NOT included under ‘Common Questions’?",
+    options: [
+      "A. Is DeFi safe?",
+      "B. How are yields generated?",
+      "C. What about taxes?",
+      "D. How do I get governance rights in the protocol?",
+    ],
+    answer: 3,
+  },
+];
+
+export default function QuizApp() {
+  const [current, setCurrent] = useState(0);
+  const [score, setScore] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [finished, setFinished] = useState(false);
+
+  const handleAnswer = (index) => {
+    setSelected(index);
+    if (index === questions[current].answer) {
+      setScore(score + 1);
+    }
+    setTimeout(() => {
+      if (current + 1 < questions.length) {
+        setCurrent(current + 1);
+        setSelected(null);
+      } else {
+        setFinished(true);
+      }
+    }, 800);
+  };
+
+  return (
+    <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-purple-500 to-indigo-600 p-4">
+      <Card className="w-full max-w-2xl shadow-xl rounded-2xl p-6 bg-white/90">
+        <CardContent>
+          {!finished ? (
+            <motion.div
+              key={current}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <h2 className="text-xl font-bold mb-4">
+                Question {current + 1} of {questions.length}
+              </h2>
+              <p className="text-lg mb-6">{questions[current].q}</p>
+              <div className="grid gap-3">
+                {questions[current].options.map((opt, i) => (
+                  <Button
+                    key={i}
+                    onClick={() => handleAnswer(i)}
+                    className={`text-left py-4 px-6 rounded-xl border transition-all duration-300 ${
+                      selected !== null && i === questions[current].answer
+                        ? "bg-green-500 text-white"
+                        : selected === i
+                        ? "bg-red-500 text-white"
+                        : "bg-white hover:bg-gray-100"
+                    }`}
+                  >
+                    {opt}
+                  </Button>
+                ))}
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.6 }}
+              className="text-center"
+            >
+              <h2 className="text-2xl font-bold mb-4">Quiz Completed! 🎉</h2>
+              <p className="text-lg mb-2">Your Score: {score} / {questions.length}</p>
+              <p className="text-md text-gray-600">
+                {score === questions.length
+                  ? "Perfect score! 🚀 You really know Solana DeFi."
+                  : score > questions.length / 2
+                  ? "Great job! You understand Solana DeFi well."
+                  : "Keep learning, DeFi mastery takes practice."}
+              </p>
+              <Button onClick={() => { setCurrent(0); setScore(0); setFinished(false); }} className="mt-6">Retry Quiz</Button>
+            </motion.div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
